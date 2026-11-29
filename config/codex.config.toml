@@ -1,0 +1,9 @@
+# Copy these blocks into ~/.codex/config.toml, then run:
+#   codex mcp login sc-developer
+#   codex mcp login sc-marketer
+
+[mcp_servers.sc-developer]
+url = "https://edge-platform.sitecorecloud.io/mcp/developer"
+
+[mcp_servers.sc-marketer]
+url = "https://marketer.sitecorecloud.io/mcp/marketer-mcp-prod"

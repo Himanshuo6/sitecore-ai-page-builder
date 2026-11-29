@@ -1,0 +1,17 @@
+name: Validate Sitecore specs
+on:
+  pull_request:
+    paths: ['specs/**', 'schemas/**', 'scripts/**']
+  push:
+    branches: [main]
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm ci
+      - run: npm run validate
+      - name: Plan every page spec
+        run: for f in specs/pages/*.yaml; do npm run --silent plan -- "$f"; echo; done >> "$GITHUB_STEP_SUMMARY"

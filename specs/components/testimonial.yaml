@@ -1,0 +1,14 @@
+# Mirrors the example in Sitecore's Developer MCP docs.
+kind: Component
+name: Testimonial
+site: skatepark
+category: Content
+description: Customer quote with author, role and portrait.
+contentType:
+  name: Testimonial
+  reuseIfExists: true
+  fields:
+    - { name: Quote, type: Multi-Line Text, required: true, maxLength: 400 }
+    - { name: AuthorName, type: Single-Line Text, required: true, maxLength: 80 }
+    - { name: AuthorRole, type: Single-Line Text, maxLength: 80 }
+    - { name: Portrait, type: Image }

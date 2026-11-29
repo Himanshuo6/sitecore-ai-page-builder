@@ -1,0 +1,45 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "component.schema.json",
+  "title": "SitecoreAI component spec",
+  "type": "object",
+  "required": ["kind", "name", "site", "contentType"],
+  "additionalProperties": false,
+  "properties": {
+    "kind": { "const": "Component" },
+    "name": { "type": "string", "pattern": "^[A-Z][A-Za-z0-9]*$" },
+    "site": { "type": "string", "minLength": 1 },
+    "environment": { "enum": ["dev", "test", "staging", "production"], "default": "dev" },
+    "managed": { "type": "boolean", "default": true, "description": "false = already exists in Sitecore; referenced only, never created" },
+    "category": { "type": "string" },
+    "description": { "type": "string" },
+    "contentType": {
+      "type": "object",
+      "required": ["name", "fields"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "pattern": "^[A-Z][A-Za-z0-9 ]*$" },
+        "reuseIfExists": { "type": "boolean", "default": true },
+        "fields": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["name", "type"],
+            "additionalProperties": false,
+            "properties": {
+              "name": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9]*$" },
+              "type": {
+                "enum": ["Single-Line Text", "Multi-Line Text", "Rich Text", "Image", "General Link", "Number", "Checkbox", "Date", "Datetime", "Droplink", "Multilist", "Treelist"]
+              },
+              "required": { "type": "boolean" },
+              "maxLength": { "type": "integer", "minimum": 1 },
+              "regex": { "type": "string" },
+              "helpText": { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,46 @@
+kind: Page
+name: winter-skate-camp
+site: skatepark
+environment: dev
+parent: /Home/Programs
+template: Page
+languages: [en]
+
+brief:
+  audience: Parents of 8–14 year olds within 30 km of the park; mostly first-time skaters
+  goal: Sign-ups for the 5-day indoor winter camp
+  tone: Encouraging, safety-first, a bit playful. No extreme-sports bravado.
+  primaryCta: Reserve a spot
+  brandKit: auto
+  keywords: [winter skate camp, kids skateboarding lessons, indoor skatepark]
+
+pageFields:
+  Title: Winter Skate Camp
+  MetaDescription: { generate: "SEO meta description, 150 chars max, includes 'winter skate camp' and the age range" }
+
+placeholders:
+  headless-main:
+    - component: HeroBanner
+      content:
+        Title: { generate: "Headline under 70 chars that tells a parent that kids get skating indoors all winter" }
+        Subtitle: { generate: "One sentence on the 5-day format, coaches and included gear" }
+        BackgroundImage: { generate: "Indoor action photo of kids with helmets; pick from DAM" }
+        Cta: { href: "/programs/winter-skate-camp/register", text: Reserve a spot }
+
+    - component: FeatureCard
+      repeat: 3
+      content:
+        Title: { generate: "Three distinct reasons parents choose this camp: safety gear and certified coaches; small groups by level; a fun showcase on the last day. One per card." }
+        Body: { generate: "Supporting sentence for each card's title, concrete and under 240 chars" }
+
+    - component: Testimonial
+      content:
+        Quote: { generate: "Use a real quote from the brand context if one exists, otherwise leave a TODO for marketing" }
+        AuthorName: { generate: "Name that matches the quote source" }
+        AuthorRole: Parent of a camper
+
+    - component: FaqItem
+      repeat: 4
+      content:
+        Question: { generate: "The top parent questions: age and skill requirements, what to bring, refunds or weather, pick-up times" }
+        Answer: { generate: "Clear 1–3 sentence answer using only facts from the brand context; TODO where facts are missing" }

@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+
+# Secrets and local env (MCP uses OAuth, so tokens should never be in the repo)
+.env
+.env.*
+*.pem
+*.key
+
+# Agent run output (reports are useful, but screenshots are large)
+runs/*.png
+runs/*.html
+
+# Generated AI copy drafts (review before committing, or keep them local)
+.sitecore/content/
+
+# Logs and caches
+npm-debug.log*
+*.log
+.cache/
+.npm/
+
+# Editors and OS
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Personal Claude Code settings (shared settings stay committed)
+.claude/settings.local.json

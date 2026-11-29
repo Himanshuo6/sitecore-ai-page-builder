@@ -1,0 +1,14 @@
+# Placeholder for a component that already exists on the site.
+# Running /sc-audit <site> regenerates this folder from what is really there.
+kind: Component
+name: HeroBanner
+site: skatepark
+managed: false
+category: Hero
+contentType:
+  name: Hero Banner
+  fields:
+    - { name: Title, type: Single-Line Text, required: true, maxLength: 70 }
+    - { name: Subtitle, type: Multi-Line Text, maxLength: 200 }
+    - { name: BackgroundImage, type: Image }
+    - { name: Cta, type: General Link }

@@ -1,0 +1,10 @@
+kind: Component
+name: FaqItem
+site: skatepark
+category: Content
+description: One question and answer pair. Stack several to build an FAQ.
+contentType:
+  name: Faq Item
+  fields:
+    - { name: Question, type: Single-Line Text, required: true, maxLength: 140 }
+    - { name: Answer, type: Rich Text, required: true }

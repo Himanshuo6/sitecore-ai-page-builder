@@ -1,0 +1,12 @@
+kind: Component
+name: FeatureCard
+site: skatepark
+category: Content
+description: Icon or image, short title, one-paragraph body and an optional link.
+contentType:
+  name: Feature Card
+  fields:
+    - { name: Title, type: Single-Line Text, required: true, maxLength: 60 }
+    - { name: Body, type: Multi-Line Text, required: true, maxLength: 240 }
+    - { name: Image, type: Image }
+    - { name: Link, type: General Link }

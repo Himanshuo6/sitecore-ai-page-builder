@@ -1,0 +1,13 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "sc-developer": {
+      "type": "remote",
+      "url": "https://edge-platform.sitecorecloud.io/mcp/developer"
+    },
+    "sc-marketer": {
+      "type": "remote",
+      "url": "https://marketer.sitecorecloud.io/mcp/marketer-mcp-prod"
+    }
+  }
+}

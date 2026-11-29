@@ -10,7 +10,7 @@ const asJson = process.argv.includes('--json');
 
 const { spec } = loadSpec(resolve(ROOT, arg));
 const state = loadState();
-const comps = new Map(loadAll().components.map(({ spec: c }) => [c.name, c]));
+const comps = new Map(loadAll(process.env.SPECS_DIR || (arg.startsWith('examples/') ? arg.split('/').slice(0, 2).join('/') : 'specs')).components.filter(({ spec: c }) => c.site === spec.site).map(({ spec: c }) => [c.name, c]));
 const steps = [];
 const step = (server, tool, why, args = {}) => steps.push({ n: steps.length + 1, server, tool, why, args });
 
@@ -21,7 +21,7 @@ const used = [...new Set(Object.values(spec.placeholders).flat().map((r) => r.co
 for (const name of used) {
   const c = comps.get(name);
   if (c?.managed === false) continue;
-  if (state.components[name]) continue;
+  if (!c || state.components[name]) continue;
   step('sc-developer', 'list content types / components', `check whether ${name} already exists`);
   step('sc-developer', 'create content type', `${c.contentType.name} (${c.contentType.fields.length} fields)`);
   step('sc-developer', 'create component', `${name} → category ${c.category ?? '?'}, site ${c.site}`);
@@ -30,9 +30,10 @@ for (const name of used) {
 // Content generation
 const gen = [];
 for (const [ph, refs] of Object.entries(spec.placeholders))
-  refs.forEach((r, i) => Object.entries(r.content ?? {}).forEach(([f, v]) => {
-    if (isGenerate(v) || isGenerate(v?.text)) gen.push(`${ph}/${i}/${f}`);
-  }));
+  refs.forEach((r, i) => {
+    Object.entries(r.content ?? {}).forEach(([f, v]) => { if (isGenerate(v) || isGenerate(v?.text)) gen.push(`${ph}/${i}/${f}`); });
+    (r.items ?? []).forEach((it, j) => Object.entries(it).forEach(([f, v]) => { if (isGenerate(v) || isGenerate(v?.text)) gen.push(`${ph}/${i}/items/${j}/${f}`); }));
+  });
 Object.entries(spec.pageFields ?? {}).forEach(([f, v]) => isGenerate(v) && gen.push(`page/${f}`));
 if (gen.length) {
   step('sc-marketer', 'list_brandkits → get_brandkit_by_id', `brand voice for ${gen.length} generated field(s)`);
@@ -54,7 +55,15 @@ for (const [ph, refs] of Object.entries(spec.placeholders)) {
     for (let k = 0; k < (r.repeat ?? 1); k++) {
       const label = `${r.component}${r.repeat ? ` #${k + 1}` : ''}`;
       step('sc-marketer', 'add_component_on_page', `${label} → ${ph} (after previous)`, { placeholder: ph });
-      if ((r.datasource ?? 'new') === 'new') step('sc-marketer', 'create_component_ds', `datasource for ${label}`);
+      if ((r.datasource ?? 'new') === 'new') {
+        step('sc-marketer', 'create_component_ds', `datasource for ${label}`);
+        const ch = comps.get(r.component)?.children;
+        if (r.items?.length && ch) {
+          step('sc-marketer', 'list_avail_insertopts', `child template for ${ch.contentType ?? ch.listField}`);
+          step('sc-marketer', 'create_content_item × ' + r.items.length, `${r.items.length} child item(s) under the datasource`);
+          step('sc-marketer', 'update_fields_on_item', `link children in "${ch.listField}"`);
+        }
+      }
       else {
         step('sc-marketer', 'search_component_ds', r.datasource);
         step('sc-marketer', 'set_component_datasource', label);

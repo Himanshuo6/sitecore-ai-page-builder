@@ -1,0 +1,4 @@
+#!/bin/sh
+# Blocks commits that would share details of your Sitecore environment.
+# Enable once per clone with: npm run setup-hooks
+node scripts/check-private.mjs || exit 1

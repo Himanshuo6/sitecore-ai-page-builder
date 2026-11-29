@@ -47,3 +47,11 @@ specs/pages/*.yaml ───────(sc-marketer)───► page → compo
 - `npm run plan -- specs/pages/<file>.yaml` prints the ordered MCP tool calls (a dry run).
 - `npm run scaffold -- specs/components/<file>.yaml` creates the Next.js
   (Content SDK) rendering stub in `head/components/`.
+
+## Privacy (this repo is public)
+
+9. **Never put tenant details in shared files.** Site names, item, component or template IDs,
+   hostnames and real page content belong only in the git-ignored paths: `specs/`,
+   `docs/site-conventions/`, `.sitecore/`, `runs/` and `head/components/`. In README,
+   agent or skill files and `examples/`, use made-up names such as `my-site` or `skatepark`.
+   Run `npm run check-private` before every commit.

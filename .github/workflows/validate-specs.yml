@@ -1,7 +1,7 @@
 name: Validate Sitecore specs
 on:
   pull_request:
-    paths: ['specs/**', 'schemas/**', 'scripts/**']
+    paths: ['examples/**', 'schemas/**', 'scripts/**']
   push:
     branches: [main]
 jobs:
@@ -12,6 +12,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 20, cache: npm }
       - run: npm ci
-      - run: npm run validate
-      - name: Plan every page spec
-        run: for f in specs/pages/*.yaml; do npm run --silent plan -- "$f"; echo; done >> "$GITHUB_STEP_SUMMARY"
+      - run: npm run check-private
+      - run: npm run validate -- --dir examples/skatepark
+      - name: Plan every example page spec
+        run: shopt -s nullglob globstar; for f in examples/*/pages/**/*.yaml; do npm run --silent plan -- "$f"; echo; done >> "$GITHUB_STEP_SUMMARY"

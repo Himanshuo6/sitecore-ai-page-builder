@@ -17,9 +17,16 @@ export function loadSpec(file) {
   return { file: relative(ROOT, file).replace(/\\/g, '/'), spec: parse(readFileSync(file, 'utf8')) };
 }
 
-export function loadAll() {
-  const components = walk(join(ROOT, 'specs/components')).map(loadSpec);
-  const pages = walk(join(ROOT, 'specs/pages')).map(loadSpec);
+// Spec folder: "specs" (your local, git-ignored specs) by default.
+// Override with --dir <folder> or SPECS_DIR, e.g. --dir examples/skatepark (what CI checks).
+export function specsDir() {
+  const i = process.argv.indexOf('--dir');
+  return i > -1 ? process.argv[i + 1] : process.env.SPECS_DIR || 'specs';
+}
+
+export function loadAll(dir = specsDir()) {
+  const components = walk(join(ROOT, dir, 'components')).map(loadSpec);
+  const pages = walk(join(ROOT, dir, 'pages')).map(loadSpec);
   return { components, pages };
 }
 

@@ -7,12 +7,20 @@ node_modules/
 *.pem
 *.key
 
-# Agent run output (reports are useful, but screenshots are large)
-runs/*.png
-runs/*.html
-
-# Generated AI copy drafts (review before committing, or keep them local)
-.sitecore/content/
+# ─── Your Sitecore environment stays LOCAL ──────────────────────────────────
+# These files hold site names, item/component IDs, hostnames and content from
+# your tenant. They are never committed. Only the generic tool and examples/ are shared.
+# Check with: npm run check-private
+specs/**
+!specs/**/
+!specs/**/.gitkeep
+!specs/README.md
+docs/site-conventions/*
+!docs/site-conventions/README.md
+.sitecore/*
+!.sitecore/state.example.json
+runs/
+head/components/
 
 # Logs and caches
 npm-debug.log*

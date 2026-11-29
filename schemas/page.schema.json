@@ -37,6 +37,12 @@
         "component": { "type": "string" },
         "datasource": { "type": "string", "pattern": "^(new|reuse:.+)$", "default": "new" },
         "content": { "type": "object", "additionalProperties": { "$ref": "#/definitions/fieldValue" } },
+        "items": {
+          "type": "array",
+          "maxItems": 24,
+          "description": "Child entries for list components (cards, FAQ questions, testimonials)",
+          "items": { "type": "object", "additionalProperties": { "$ref": "#/definitions/fieldValue" } }
+        },
         "repeat": { "type": "integer", "minimum": 1, "maximum": 12 }
       }
     }

@@ -18,6 +18,6 @@ This audit is read-only. Don't create or update anything in Sitecore.
    - Page templates and where pages live (parent paths)
    - Brand kit name and ID
    - "Existing components you should reuse instead of creating new ones"
-4. Also write `specs/components/_existing/<Component>.yaml`, one file for each existing
+4. Also write `specs/components/_existing/$ARGUMENTS/<component>.yaml` (git-ignored), one file for each existing
    component, in the component-spec format with `managed: false`. Page specs can then
    reference these components and validation passes.

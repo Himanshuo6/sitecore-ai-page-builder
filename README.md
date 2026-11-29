@@ -50,6 +50,7 @@ You should see a list of your sites.
 
 ```powershell
 npm install
+npm run setup-hooks     # blocks commits that contain your Sitecore details
 npm run validate
 ```
 
@@ -90,41 +91,50 @@ Finally, open the page in **SitecoreAI Pages (the page builder)**, review it and
 ## 4. Use prebuilt components or create new ones
 
 ### Use an existing (prebuilt) component
-After `/sc-audit`, your site's components are in `specs/components/_existing/`. Use any of them by name in a page file:
+After `/sc-audit`, your site's components are in `specs/components/_existing/<site>/` (on your PC only). Use any of them by name in a page file. The field names below are examples; use the ones the audit found:
 
 ```yaml
 - component: HeroBanner          # already exists on your site
   content:
-    Title: { generate: "Headline under 70 chars about the winter camp" }   # AI writes it
-    Cta:   { href: /register, text: Sign up }                             # your exact text
+    Title: { generate: "Headline under 70 chars about our spring sale" }   # AI writes it
+    Cta:   { href: /sale, text: Shop the sale }                           # your exact text
+- component: Faq                 # list components take child "items"
+  content: { Heading: Frequently asked questions }
+  items:
+    - { Question: Do you ship abroad?, Answer: { generate: "Shipping answer from the brief" } }
 ```
 
 ### Create a new component
-Add a file to `specs/components/`:
+Add a file to `specs/components/<site>/`:
 
 ```yaml
 kind: Component
-name: Testimonial
-site: skatepark            # the site the component is registered on
-category: Content          # the group it appears under in the page builder
+name: SpecHighlights
+site: my-site              # the site the component is registered on
+category: SpecHighlights   # the group it appears under in the page builder
 contentType:
-  name: Testimonial
+  name: SpecHighlights
   fields:
-    - { name: Quote,      type: Multi-Line Text, required: true, maxLength: 400 }
-    - { name: AuthorName, type: Single-Line Text, required: true }
-    - { name: Portrait,   type: Image }
+    - { name: Heading,   type: Single-Line Text, required: true, maxLength: 60 }
+    - { name: ModelName, type: Single-Line Text, required: true }
+    - { name: Specs,     type: Multilist, required: true }
+children:                  # one child item per spec tile
+  listField: Specs
+  fields:
+    - { name: Label, type: Single-Line Text, required: true }
+    - { name: Value, type: Single-Line Text, required: true }
 ```
 
 Then run:
 
 ```
-/sc-component specs/components/testimonial.yaml
+/sc-component specs/components/my-site/spec-highlights.yaml
 ```
 
 This does three things:
 - registers the component on **the site you selected** (`site:`)
 - makes it show up in the **Pages builder** component list under its `category`, ready to drag onto pages
-- creates the front-end React file `head/components/Testimonial.tsx`. Copy it into your Next.js head app.
+- creates the front-end React file `head/components/SpecHighlights.tsx`. Copy it into your Next.js head app.
 
 ---
 
@@ -137,26 +147,47 @@ This does three things:
 | `/sc-spec <idea>` | Turns an idea into a page file |
 | `/sc-component <file>` | Creates a component in Sitecore |
 | `/sc-page <file>` | Builds a page in Sitecore |
-| `npm run validate` | Checks all YAML files |
+| `npm run validate` | Checks all YAML files in `specs/` (add `-- --dir examples/skatepark` for the examples) |
+| `npm run check-private` | Makes sure nothing about your Sitecore environment would be committed |
+| `npm run setup-hooks` | Runs `check-private` automatically before every commit (run once per clone) |
 | `npm run plan -- <page file>` | Shows what will happen, without changing anything |
 | `npm run scaffold -- <component file>` | Creates the React component file |
 
 Cursor, Copilot and Codex don't have these slash commands. Ask them in plain words, for example
-*"Build specs/pages/winter-camp.yaml following AGENTS.md"*.
+*"Build specs/pages/my-site/spring-sale.yaml following AGENTS.md"*.
 
 ---
 
 ## Folder guide
 
 ```
-specs/components/      your components (YAML)
-specs/pages/           your pages (YAML)
+specs/components/      your components (YAML)                          🔒 local only
+specs/pages/           your pages (YAML)                               🔒 local only
+docs/site-conventions/ what /sc-audit learned about each site          🔒 local only
+.sitecore/             IDs and AI drafts from your tenant               🔒 local only
+runs/, head/components run reports and generated React stubs            🔒 local only
+examples/              sample specs for a made-up "skatepark" site      shared
 .claude/agents/        AI helpers: component architect, content writer, page builder, reviewer
 .claude/skills/        the /sc-* commands
 AGENTS.md              rules every AI agent follows
-.sitecore/state.json   IDs of what was created, so reruns update instead of duplicating
 scripts/               validate, plan, scaffold
 ```
+
+---
+
+## Keeping your Sitecore environment private
+
+This repo is the **tool**. Your **Sitecore data never goes into Git**.
+
+- Everything the agents learn or create for your tenant is git-ignored: site names, item and
+  component IDs, hostnames, page content and run reports. It stays on your PC.
+- Only the generic parts are shared: agents, commands, schemas, scripts and the made-up `examples/`.
+- `npm run check-private` scans every file Git would commit. It fails on Sitecore hostnames, GUIDs
+  or the names of your real sites. CI runs it too, and `npm run setup-hooks` runs it before every commit.
+- Other developers who clone this repo get an empty `specs/`. They connect to **their own**
+  SitecoreAI tenant with their own login and run `/sc-audit` themselves. Nobody can reach your
+  environment from this repo, because access needs your Sitecore login and permissions.
+- To share specs with your team, keep them in a **private** repo or folder, not in this public one.
 
 ---
 

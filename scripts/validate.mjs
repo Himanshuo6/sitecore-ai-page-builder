@@ -3,7 +3,7 @@
 import Ajv from 'ajv';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { ROOT, loadAll } from './lib/specs.mjs';
+import { ROOT, loadAll, specsDir } from './lib/specs.mjs';
 
 const ajv = new Ajv({ allErrors: true, useDefaults: true, allowUnionTypes: true });
 const schema = (n) => JSON.parse(readFileSync(join(ROOT, 'schemas', n), 'utf8'));
@@ -15,11 +15,14 @@ const errors = [];
 const warnings = [];
 const err = (file, msg) => errors.push(`${file}: ${msg}`);
 
+// Components are keyed by site + name: two sites may both have a "Testimonial".
+const key = (site, name) => `${site}/${name}`;
 const byName = new Map();
 for (const { file, spec } of components) {
   if (!checkComponent(spec)) checkComponent.errors.forEach((e) => err(file, `${e.instancePath || '/'} ${e.message}`));
-  if (byName.has(spec?.name)) err(file, `duplicate component name "${spec.name}" (also in ${byName.get(spec.name).file})`);
-  byName.set(spec?.name, { file, spec });
+  const k = key(spec?.site, spec?.name);
+  if (byName.has(k)) err(file, `duplicate component "${k}" (also in ${byName.get(k).file})`);
+  byName.set(k, { file, spec });
   const names = (spec?.contentType?.fields ?? []).map((f) => f.name);
   const dup = names.find((n, i) => names.indexOf(n) !== i);
   if (dup) err(file, `duplicate field "${dup}"`);
@@ -35,9 +38,8 @@ for (const { file, spec } of pages) {
   for (const [ph, refs] of Object.entries(spec.placeholders)) {
     refs.forEach((ref, i) => {
       const where = `placeholders.${ph}[${i}]`;
-      const comp = byName.get(ref.component);
-      if (!comp) return err(file, `${where}: unknown component "${ref.component}". Add a spec, or run /sc-audit to import existing ones`);
-      if (comp.spec.site !== spec.site) err(file, `${where}: component "${ref.component}" belongs to site "${comp.spec.site}", page is on "${spec.site}"`);
+      const comp = byName.get(key(spec.site, ref.component));
+      if (!comp) return err(file, `${where}: unknown component "${ref.component}" on site "${spec.site}". Add a spec, or run /sc-audit ${spec.site} to import existing ones`);
       const fields = new Map(comp.spec.contentType.fields.map((f) => [f.name, f]));
       for (const [fname, value] of Object.entries(ref.content ?? {})) {
         const f = fields.get(fname);
@@ -45,8 +47,25 @@ for (const { file, spec } of pages) {
         if (typeof value === 'string' && f.maxLength && value.length > f.maxLength)
           err(file, `${where}.content.${fname}: ${value.length} chars > maxLength ${f.maxLength}`);
       }
+      if (ref.items?.length) {
+        const ch = comp.spec.children;
+        if (!ch) err(file, `${where}.items: ${ref.component} has no child items (no "children" in its spec)`);
+        else {
+          if (ch.fieldsUnverified) warnings.push(`${file}: ${where} child fields of ${ref.component} are unverified; the agent will check them in Sitecore first`);
+          const cf = new Map(ch.fields.map((f) => [f.name, f]));
+          ref.items.forEach((item, j) => Object.entries(item).forEach(([fname, value]) => {
+            const f = cf.get(fname);
+            if (!f) return err(file, `${where}.items[${j}].${fname}: not a child field of ${ref.component} (${[...cf.keys()].join(', ')})`);
+            if (typeof value === 'string' && f.maxLength && value.length > f.maxLength)
+              err(file, `${where}.items[${j}].${fname}: ${value.length} chars > maxLength ${f.maxLength}`);
+          }));
+        }
+      }
+      if (comp.spec.datasource?.shared && ref.datasource !== undefined && ref.datasource === 'new')
+        warnings.push(`${file}: ${where} ${ref.component} normally reuses a shared datasource; use datasource: reuse:<name>`);
       for (const f of fields.values())
-        if (f.required && !(f.name in (ref.content ?? {})))
+        if (f.name === comp.spec.children?.listField) continue;
+        else if (f.required && !(f.name in (ref.content ?? {})))
           warnings.push(`${file}: ${where} leaves required field ${ref.component}.${f.name} empty`);
     });
   }
@@ -58,4 +77,4 @@ if (errors.length) {
   console.error(`\n${errors.length} error(s).`);
   process.exit(1);
 }
-console.log(`✔  ${components.length} component spec(s), ${pages.length} page spec(s) valid.`);
+console.log(`✔  ${specsDir()}: ${components.length} component spec(s), ${pages.length} page spec(s) valid.`);

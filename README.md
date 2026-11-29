@@ -1,4 +1,4 @@
-# SitecoreAI Agentic Studio
+# Sitecore AI Page Builder
 
 Create SitecoreAI **pages**, **components** and **content** by chatting with an AI agent.
 The agent works through Sitecore's official MCP servers. You don't need a Marketplace app,
